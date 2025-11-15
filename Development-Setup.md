@@ -37,7 +37,25 @@ Next, you need the tools for the specific platform(s) you want to build for:
     6. It will likely tell you to accept the Android licenses. Run the command it gives you, which is typically `flutter doctor --android-licenses`, and press `y` to accept all of them.
 
 * **iOS:**
-    TODO
+
+1. Install [**Xcode**](https://developer.apple.com/xcode/)
+2. Set up **Xcode command-line tools** by running the following command:
+    ```bash
+    sudo sh -c 'xcode-select -s /Applications/Xcode.app/Contents/Developer && xcodebuild -runFirstLaunch'
+    ```
+3. Agree to **Xcode licenses**:
+    ```bash
+    sudo xcodebuild -license
+    ```
+4. Download **iOS platform support** and the latest **iOS Simulator runtimes**:
+    ```bash
+    xcodebuild -downloadPlatform iOS
+    ```
+5. If you are developing on an **Apple Silicon processor**, install **Rosetta 2**:
+    ```bash
+    sudo softwareupdate --install-rosetta --agree-to-license
+    ```
+6. Install [**CocoaPods**](https://guides.cocoapods.org/using/getting-started.html#installation)
 
 ## Project Setup
 Once your environment is ready (from the steps above), you can set up the project itself.
