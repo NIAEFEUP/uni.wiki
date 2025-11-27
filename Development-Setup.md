@@ -29,7 +29,7 @@ This is a Flutter project, so you'll need the Flutter SDK. We recommended instal
 Next, you need the tools for the specific platform(s) you want to build for:
 
 * **Android:**
-    1. Install [Android Studio](https://developer.android.com/studio).
+    1. Install [Android Studio](https://developer.android.com/studio) (we recommend installing it through the [JetBrains Toolbox](https://www.jetbrains.com/toolbox-app/)).
     2. Open Android Studio, go through the setup wizard, and from the "More Actions" menu on the welcome screen, open the **SDK Manager**.
     3. Make sure you have at least one **Android SDK Platform** installed.
     4. Go to the **"SDK Tools"** tab and make sure "Android SDK Build-Tools" and "Android SDK Platform-Tools" are installed.
@@ -37,25 +37,24 @@ Next, you need the tools for the specific platform(s) you want to build for:
     6. It will likely tell you to accept the Android licenses. Run the command it gives you, which is typically `flutter doctor --android-licenses`, and press `y` to accept all of them.
 
 * **iOS:**
-
-1. Install [**Xcode**](https://developer.apple.com/xcode/)
-2. Set up **Xcode command-line tools** by running the following command:
+    1. Install [**Xcode**](https://developer.apple.com/xcode/)
+    2. Set up **Xcode command-line tools** by running the following command:
     ```bash
     sudo sh -c 'xcode-select -s /Applications/Xcode.app/Contents/Developer && xcodebuild -runFirstLaunch'
     ```
-3. Agree to **Xcode licenses**:
+    3. Agree to **Xcode licenses**:
     ```bash
     sudo xcodebuild -license
     ```
-4. Download **iOS platform support** and the latest **iOS Simulator runtimes**:
+    4. Download **iOS platform support** and the latest **iOS Simulator runtimes**:
     ```bash
     xcodebuild -downloadPlatform iOS
     ```
-5. If you are developing on an **Apple Silicon processor**, install **Rosetta 2**:
+    5. If you are developing on an **Apple Silicon processor**, install **Rosetta 2**:
     ```bash
     sudo softwareupdate --install-rosetta --agree-to-license
     ```
-6. Install [**CocoaPods**](https://guides.cocoapods.org/using/getting-started.html#installation)
+    6. Install [**CocoaPods**](https://guides.cocoapods.org/using/getting-started.html#installation)
 
 ## Project Setup
 Once your environment is ready (from the steps above), you can set up the project itself.
