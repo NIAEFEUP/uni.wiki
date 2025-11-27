@@ -15,7 +15,6 @@ To contribute, you can start by reading these pages (if a link is red, it means 
 
 ## Project Architecture
 * [[Architecture Overview]]: A high-level look at the project's structure, including the `uni_app`, `uni_ui`, and `uni_lint` packages.
-* [[Directory Structure]]: A guide to the folder structure inside packages/uni_app/lib/.
 * [[State Management]]: How we use Riverpod for state management.
 * [[Authentication Flow]]: A deep dive into how we handle university authentication.
 * [[Data Fetching]]: Explaining the role of the fetcher classes and where our data comes from.
