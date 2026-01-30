@@ -1,5 +1,3 @@
-# Welcome to the uni Wiki!
-
 **uni** is a cross-platform mobile application developed by [NIAEFEUP](https://ni.fe.up.pt/) to help University of Porto students discover and manage academic information in one place.
 
 This wiki serves as the central knowledge base for the project. Whether you are a new contributor setting up your environment or a maintainer looking up architectural details, you will find the information here.
