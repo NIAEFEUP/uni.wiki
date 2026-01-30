@@ -1,5 +1,3 @@
-# Data Fetching Strategy
-
 Our application aggregates data from multiple sources, primarily the University's information system (Sigarra). Because Sigarra does not provide a complete public API, we use a hybrid approach of consuming **JSON APIs** and **HTML Scraping**.
 
 ## Overview
