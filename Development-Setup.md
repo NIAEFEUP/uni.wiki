@@ -1,4 +1,3 @@
-# Development Setup
 Welcome! This guide will walk you through setting up `uni` on your local machine.
 
 ## Manual Installation
