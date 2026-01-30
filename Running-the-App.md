@@ -1,5 +1,3 @@
-# Running the App
-
 The app code lives in `packages/uni_app`. Almost everything you do will happen inside this folder.
 
 ## Option 1: Running via VS Code (Recommended)
