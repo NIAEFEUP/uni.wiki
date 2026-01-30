@@ -1,5 +1,3 @@
-# Authentication Flow
-
 Our authentication system is designed to support multiple login methods (standard credentials and federated login via OpenID Connect) while providing a robust mechanism for session persistence and automatic token refreshing.
 
 ## Architecture Overview
