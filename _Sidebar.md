@@ -1,4 +1,3 @@
-### Navigation
 * [**Home**](Home)
 
 ### Getting Started
