@@ -1,5 +1,3 @@
-# Code Generation
-
 If you're new to Flutter (or coming from other frameworks), you might be surprised to see files like `user.g.dart` or `app_database.g.dart`. These are **generated files**.
 
 We use code generation to avoid writing boilerplate code for things like JSON serialization, database access, and localization.
