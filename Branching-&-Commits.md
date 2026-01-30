@@ -52,10 +52,6 @@ We use [Conventional Commits](https://www.conventionalcommits.org/). This allows
 
 ```
 <type>(<optional scope>): <description>
-
-[optional body]
-
-[optional footer(s)]
 ```
 
 ### The Breakdown
@@ -66,10 +62,6 @@ We use [Conventional Commits](https://www.conventionalcommits.org/). This allows
 
 3. **Description:** A short summary of the change. Use the imperative mood ("add" not "added", "fix" not "fixed").
 
-4. **Body (Optional):** A longer description of why you made the change.
-
-5. **Footer (Optional):** References to issues (e.g., Closes #123) or breaking changes.
-
 ### Examples
 
 - **A simple feature:**
@@ -78,26 +70,13 @@ We use [Conventional Commits](https://www.conventionalcommits.org/). This allows
 feat(calendar): add support for weekly view
 ```
 
-- **A bug fix with a reference:**
+- **A bug fix:**
 
 ```
 fix(auth): handle timeout error on slow networks
-
-The app was crashing when the API took longer than 5s to respond.
-Added a try-catch block to handle the TimeoutException.
-
-Closes #42
 ```
 
-- **A breaking change (Scary!):**
-
-```
-feat(api): update to v2 endpoints
-
-BREAKING CHANGE: The fetchSchedule function now requires a specialized token.
-```
-
-## 3. The Pre-Commit Hook (Your Best Friend)
+## 3. The Pre-Commit Hook
 
 We have a script that automatically formats your code whenever you try to commit. If you don't use this, the CI pipeline will likely fail because of formatting issues.
 
@@ -132,7 +111,6 @@ git pull origin develop
 ```bash
 git checkout -b feat/new-login-screen
 ```
-
 
 ### 3. Do the work: 
 Write code, save files.
