@@ -1,5 +1,3 @@
-# Code Formatting & Linting
-
 Nobody likes arguing about where a bracket should go or whether to use single or double quotes. To avoid those "bikeshedding" discussions and keep our codebase looking consistent, we automate as much of this as possible.
 
 We enforce two things:
