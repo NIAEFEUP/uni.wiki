@@ -24,8 +24,8 @@
 
 ---
 ### Resources
-* [📱 Repository](https://github.com/niaefeup/uni)
-* [🐛 Report a Bug](https://github.com/niaefeup/uni/issues)
-* [🌐 NIAEFEUP](https://niaefeup.pt/)
+* [Repository](https://github.com/niaefeup/uni)
+* [Report a Bug](https://github.com/niaefeup/uni/issues)
+* [NIAEFEUP](https://niaefeup.pt/)
 
 <br/>
