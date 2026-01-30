@@ -76,26 +76,7 @@ feat(calendar): add support for weekly view
 fix(auth): handle timeout error on slow networks
 ```
 
-## 3. The Pre-Commit Hook
-
-We have a script that automatically formats your code whenever you try to commit. If you don't use this, the CI pipeline will likely fail because of formatting issues.
-
-**How to install it:** Run this once from the root of the repository:
-
-```
-chmod +x pre-commit-hook.sh
-./pre-commit-hook.sh
-```
-
-**What it does:**
-
-1. When you run `git commit`, the hook triggers.
-
-2. It runs `dart format` on your staged files.
-
-3. If it changes anything, it effectively "cleans up" your mess before saving the commit.
-
-## 4. The Workflow in Action
+## 3. The Workflow in Action
 
 Here is how a typical contribution cycle looks:
 
@@ -124,7 +105,7 @@ git commit -m "feat(login): implement new UI design"
 
 (The pre-commit hook runs here. If it modifies files, you might need to add them and commit again).
 
-**5. Push:**
+### 5. Push:
 
 ```bash
 git push -u origin feat/new-login-screen
