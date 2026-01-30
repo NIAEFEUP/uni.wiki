@@ -1,5 +1,3 @@
-# Architecture Overview
-
 So, you've opened the repo and found a bunch of folders. Don't panic.
 
 We organize the project as a **monorepo** containing multiple packages. This helps us separate the "app logic" from the "design system" and the "linting rules."
