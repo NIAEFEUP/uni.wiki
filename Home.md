@@ -1,25 +1,24 @@
-# Welcome to the uni wiki!
+# Welcome to the uni Wiki!
 
-Welcome to the contributor wiki for **uni**, a cross-platform mobile application created by [NIAEFEUP](https://niaefeup.pt) to help students at the University of Porto discover and manage academic information in one place.
+**uni** is a cross-platform mobile application developed by [NIAEFEUP](https://ni.fe.up.pt/) to help University of Porto students discover and manage academic information in one place.
 
-To contribute, you can start by reading these pages (if a link is red, it means the page hasn't been created yet):
+This wiki serves as the central knowledge base for the project. Whether you are a new contributor setting up your environment or a maintainer looking up architectural details, you will find the information here.
 
 ## Getting Started
-* [[Development Setup]]: How to set up your complete local environment.
-* [[Running the App]]: Running and debugging on emulators and physical devices.
 
-## Contribution Workflow
-* [[Branching & Commits]]: Our branching strategy (Conventional Branching) and commit message format (Conventional Commits).
-* [[Code Formatting & Linting]]: How to use `dart format` and our pre-commit hook to keep the code clean.
-* [[Code Generation]]: When and how to run `build_runner` for generated files (e.g., ObjectBox, Riverpod).
+If you are new to the project, we recommend following these steps in order:
 
-## Project Architecture
-* [[Architecture Overview]]: A high-level look at the project's structure, including the `uni_app`, `uni_ui`, and `uni_lint` packages.
-* [[State Management]]: How we use Riverpod for state management.
-* [[Authentication Flow]]: A deep dive into how we handle university authentication.
-* [[Data Fetching]]: Explaining the role of the fetcher classes and where our data comes from.
-* [[Local Storage (Database)]]: How we use ObjectBox (`objectbox.g.dart`, `app_database.dart`) to store data for offline use.
+1.  **[Development Setup](Development-Setup)**: Install Flutter, configure your IDE, and set up the environment variables.
+2.  **[Running the App](Running-the-App)**: Learn how to launch the app on Android/iOS emulators or physical devices.
+3.  **[Architecture Overview](Architecture-Overview)**: Understand how the `uni_app`, `uni_ui`, and `uni_lint` packages work together.
 
-## CI/CD
-* [[Continuous Integration]]: An explanation of our GitHub Actions workflow for formatting, linting, and testing (`format_lint_test.yaml`).
-* [[Deployment]]: How our `deploy.yaml` workflow builds and deploys the app.
+## What's Inside?
+
+Use the **sidebar on the right** to navigate the full documentation. We have organized guides into:
+
+* **Contribution Workflow:** Our git conventions, linting rules, and code generation scripts.
+* **Architecture Deep Dives:** Detailed explanations of our State Management (Riverpod), Authentication, and Data Fetching strategies.
+* **CI/CD:** How our automated pipelines build and deploy the application.
+
+---
+*Spot an issue in the docs? Feel free to edit this wiki or [open an issue](https://github.com/niaefeup/uni/issues).*
