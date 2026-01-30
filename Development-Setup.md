@@ -81,8 +81,6 @@ If you're on a Mac and want to build for iOS, you need to install the CocoaPods 
 ## You're Ready to Go!
 That's it! You should now be able to run the app. Head over to the [[Running the App]] guide for the next steps.
 
-If you ran into any trouble, check the [[Common Setup Issues]] page.
-
 ## Alternative Setup: Using Nix
 If you're on **Linux** or **macOS** and familiar with [Nix](https://nixos.org/), you can use it to get a complete, reproducible development environment automatically.
 
