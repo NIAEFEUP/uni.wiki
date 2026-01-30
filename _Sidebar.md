@@ -1,3 +1,4 @@
+<br/>
 
 * [**Home**](Home)
 
@@ -26,3 +27,5 @@
 * [📱 Repository](https://github.com/niaefeup/uni)
 * [🐛 Report a Bug](https://github.com/niaefeup/uni/issues)
 * [🌐 NIAEFEUP](https://ni.fe.up.pt/)
+
+<br/>
