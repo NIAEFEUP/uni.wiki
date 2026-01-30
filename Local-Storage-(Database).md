@@ -1,5 +1,3 @@
-# Local Storage (ObjectBox)
-
 We use **ObjectBox**, a super-fast NoSQL database, to persist data for offline use. This allows the app to show schedules, exams, and profiles even when the user has no internet connection.
 
 ## 1. Overview
