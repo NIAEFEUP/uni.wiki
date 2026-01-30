@@ -1,5 +1,3 @@
-# State Management with Riverpod
-
 We use `flutter_riverpod` for state management. However, we do not simply use standard providers; we have built a custom architecture to ensure the app works **offline-first**.
 
 ## Core Architecture: `CachedAsyncNotifier`
