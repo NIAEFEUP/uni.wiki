@@ -1,5 +1,3 @@
-# Branching & Commits
-
 To keep our sanity (and our git history) intact, we follow a strict set of rules for how we name branches and write commit messages. It might feel like extra work at first, but it makes tracking down bugs and generating changelogs easier later on.
 
 ## The Golden Rule: Never Commit to `develop` or `master`
