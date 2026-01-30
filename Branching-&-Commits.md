@@ -6,7 +6,7 @@ To keep our sanity (and our git history) intact, we follow a strict set of rules
 
 Direct commits to the `develop` or `master` branches are forbidden.
 
-- `develop`: This is our main integration branch. It contains the latest features that are ready for the next release. This branch reflects the code currently in beta (app stores)
+- `develop`: This is our main integration branch. It contains the latest features that are ready for the next release. This branch reflects the code currently in beta (app stores).
 
 - `master`: This reflects the code currently in production (app stores).
 
