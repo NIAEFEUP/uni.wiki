@@ -14,7 +14,7 @@ If you pulled the latest changes and the app isn't compiling because of missing 
 
 ```bash
 # In packages/uni_app
-flutter pub run build_runner build --delete-conflicting-outputs
+dart run build_runner build --delete-conflicting-outputs
 ```
 
 _(The `--delete-conflicting-outputs` flag is a lifesaver. It tells the builder to overwrite existing generated files if they conflict with the new ones.)_
@@ -24,7 +24,7 @@ _(The `--delete-conflicting-outputs` flag is a lifesaver. It tells the builder t
 If you are actively modifying models or database entities, run this in a separate terminal:
 
 ```bash
-flutter pub run build_runner watch
+dart run build_runner watch
 ```
 
 This will watch your files and automatically regenerate the necessary code whenever you hit save.
