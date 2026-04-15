@@ -4,7 +4,24 @@ Welcome! This guide will walk you through setting up `uni` on your local machine
 This is the standard and recommended way to get up and running.
 
 ### 1. Install Flutter
-This is a Flutter project, so you'll need the Flutter SDK. We recommended installing it through VS Code.
+
+#### Using FVM (recommended)
+**uni** is configured to support **FVM (Flutter Version Manager)**. This tools makes it easier to manage different Flutter versions across various projects.
+1. **Install FVM:** To install FVM on your machine, run this command:
+```bash
+curl -fsSL https://fvm.app/install.sh | bash
+```
+2. **Open uni on the terminal and install Flutter via FVM**:
+```bash
+fvm use
+```
+3. From now on, every Flutter command must have `fvm` behind, for example:
+```bash
+fvm flutter pub get
+``` 
+
+#### Globally
+This is a Flutter project, so you'll need the Flutter SDK. To install Flutter globally on your machine, we recommend using VS Code for that.
 1. **Install VS Code:** Make sure you have [Visual Studio Code](https://code.visualstudio.com/) installed on your machine.
 2. **Install Flutter Extension:**
     1. Open VS Code and go to the Extensions tab.
@@ -20,9 +37,9 @@ This is a Flutter project, so you'll need the Flutter SDK. We recommended instal
     1. Once installed, you need to add Flutter to your system's environment path.
     2. Find the `bin` folder inside where you just installed the SDK (e.g., `C:\flutter\bin`).
     3. Follow this guide to [add that folder to your PATH](https://docs.flutter.dev/install/add-to-path).
-5. **Verify with flutter doctor:**
-    1. Close and re-open your terminal or VS Code.
-    2. Run `flutter doctor -v`. It will check your setup and tell you what other dependencies you might be missing. Fix any issues it reports.
+#### **Verify**
+1. Close and re-open your terminal or VS Code.
+2. Run `(fvm) flutter doctor -v`. It will check your setup and tell you what other dependencies you might be missing. Fix any issues it reports.
 
 ### 2. Install Platform-Specific Tools
 Next, you need the tools for the specific platform(s) you want to build for:
