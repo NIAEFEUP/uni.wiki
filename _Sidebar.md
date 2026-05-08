@@ -13,6 +13,7 @@
 
 ### Architecture
 * [Overview](Architecture-Overview)
+* [Theming](Theme-System)
 * [State Management](State-Management)
 * [Authentication Flow](Authentication-Flow)
 * [Data Fetching](Data-Fetching)
