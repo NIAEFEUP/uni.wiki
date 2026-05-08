@@ -1,5 +1,3 @@
-# Theme system
-
 > **Read this before touching `Theme.of(context)`.**  
 > Every color in the app flows through the theme. Hard-coding hex values breaks both light and dark mode and makes future rebrands painful. Follow the semantic roles below.
 
