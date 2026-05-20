@@ -11,8 +11,10 @@ All color tokens live in `Theme.of(context).colorScheme`. The exception is `disa
 
 | Token | Light | Dark |
 |---|---|---|
-| `primary` | `#660910` | `#2F0A0C` |
-| `onPrimary` | `#280709` | `#3C0306` |
+| Token | Light | Dark |
+|---|---|---|
+| `primary` | !['''#660910'''](https://placehold.co/15x15/660910/660910.png) `#660910` | !['''#2F0A0C'''](https://placehold.co/15x15/2F0A0C/2F0A0C.png) `#2F0A0C` |
+| `onPrimary` | !['''#280709'''](https://placehold.co/15x15/280709/280709.png) `#280709` | !['''#3C0306'''](https://placehold.co/15x15/3C0306/3C0306.png) `#3C0306` |
 
 **Reserved exclusively for gradients** — hero backgrounds, onboarding visuals, decorative banners. `primary` is the start stop and `onPrimary` is the end stop. Do not use these for interactive elements, text, or surfaces.
 
@@ -37,9 +39,11 @@ Container(color: colorScheme.primary)
 
 | Token | Light | Dark | Role |
 |---|---|---|---|
-| `secondary` | `#FFF5F3` | `#2F1313` | Card / container background fill |
-| `onSecondary` | `#660910` | `#E5C8C7` | Text and icons on top of a `secondary` surface |
-| `onSecondaryFixed` | `#B14D54` @ 15% α | `#250103` | Subtle decorative details, dividers, tinted accents inside a card |
+| Token | Light | Dark | Role |
+|---|---|---|---|
+| `secondary` | !['''#FFF5F3'''](https://placehold.co/15x15/FFF5F3/FFF5F3.png) `#FFF5F3` | !['''#2F1313'''](https://placehold.co/15x15/2F1313/2F1313.png) `#2F1313` | Card / container background fill |
+| `onSecondary` | !['''#660910'''](https://placehold.co/15x15/660910/660910.png) `#660910` | !['''#E5C8C7'''](https://placehold.co/15x15/E5C8C7/E5C8C7.png) `#E5C8C7` | Text and icons on top of a `secondary` surface |
+| `onSecondaryFixed` | !['''#B14D54'''](https://placehold.co/15x15/B14D54/B14D54.png) `#B14D54` @ 15% α | !['''#250103'''](https://placehold.co/15x15/250103/250103.png) `#250103` | Subtle decorative details, dividers, tinted accents inside a card |
 
 `onSecondaryFixed` already carries low alpha, so it works as a translucent layer on any `secondary` background — do not stack additional `.withOpacity()` on top of it.
 
@@ -65,8 +69,10 @@ Container(
 
 | Token | Light | Dark | Role |
 |---|---|---|---|
-| `tertiary` | `#660910` | `#2F0A0C` | Nav bar background |
-| `onTertiary` | `#B14D54` @ 15% α | `#3C0306` | Indicator pills, active-state highlights, icon tint layers inside the bar |
+| Token | Light | Dark | Role |
+|---|---|---|---|
+| `tertiary` | !['''#660910'''](https://placehold.co/15x15/660910/660910.png) `#660910` | !['''#2F0A0C'''](https://placehold.co/15x15/2F0A0C/2F0A0C.png) `#2F0A0C` | Nav bar background |
+| `onTertiary` | !['''#B14D54'''](https://placehold.co/15x15/B14D54/B14D54.png) `#B14D54` @ 15% α | !['''#3C0306'''](https://placehold.co/15x15/3C0306/3C0306.png) `#3C0306` | Indicator pills, active-state highlights, icon tint layers inside the bar |
 
 **Exclusively for the bottom navigation bar.** Both modes intentionally keep the nav bar dark and visually distinct from the page content beneath it. `onTertiary` is used for indicator pills and active-state highlights inside the bar — not for primary icon color or text (use `onSurfaceVariant` for those).
 
@@ -78,7 +84,9 @@ Container(
 
 | Token | Light | Dark |
 |---|---|---|
-| `surface` | `#FFFFFF` | `#0F0607` |
+| Token | Light | Dark |
+|---|---|---|
+| `surface` | !['''#FFFFFF'''](https://placehold.co/15x15/FFFFFF/FFFFFF.png) `#FFFFFF` | !['''#0F0607'''](https://placehold.co/15x15/0F0607/0F0607.png) `#0F0607` |
 
 The base background color for every `Scaffold` body. Always set `backgroundColor: colorScheme.surface` on top-level page widgets. Do not use `secondary` or any card color as the page background.
 
@@ -96,7 +104,9 @@ Scaffold(
 
 | Token | Light | Dark |
 |---|---|---|
-| `onSurfaceVariant` | `#FFF5F3` | `#E5C8C7` |
+| Token | Light | Dark |
+|---|---|---|
+| `onSurfaceVariant` | !['''#FFF5F3'''](https://placehold.co/15x15/FFF5F3/FFF5F3.png) `#FFF5F3` | !['''#E5C8C7'''](https://placehold.co/15x15/E5C8C7/E5C8C7.png) `#E5C8C7` |
 
 Use for **any text or icon placed on top of a dark-tinted surface** — gradient backgrounds (`primary`/`onPrimary`) and the navigation bar (`tertiary`). In both light and dark mode these surfaces are inherently dark, so this token always resolves to a light, legible value.
 
@@ -121,7 +131,9 @@ Text('Bem-vindo', style: textTheme.displayLarge)
 
 | Token | Light | Dark |
 |---|---|---|
-| `shadow` | `#660910` @ ~14% α | `#E5C8C7` @ 3% α |
+| Token | Light | Dark |
+|---|---|---|
+| `shadow` | !['''#660910'''](https://placehold.co/15x15/660910/660910.png) `#660910` @ ~14% α | !['''#E5C8C7'''](https://placehold.co/15x15/E5C8C7/E5C8C7.png) `#E5C8C7` @ 3% α |
 
 Pass `colorScheme.shadow` into any `BoxShadow` color. **The alpha is already baked into the token — do not apply additional opacity on top of it.** In dark mode this resolves to a near-invisible value; dark UIs rely on elevation and borders rather than shadows.
 
@@ -147,7 +159,9 @@ BoxShadow(color: colorScheme.shadow.withOpacity(0.5), ...)
 
 | Token | Light | Dark |
 |---|---|---|
-| `disabledColor` | `#E0E0E0` | `#614D4F` |
+| Token | Light | Dark |
+|---|---|---|
+| `disabledColor` | !['''#E0E0E0'''](https://placehold.co/15x15/E0E0E0/E0E0E0.png) `#E0E0E0` | !['''#614D4F'''](https://placehold.co/15x15/614D4F/614D4F.png) `#614D4F` |
 
 Two uses: **disabled interactive elements** (buttons, inputs, toggles) and **loading shimmer placeholders**. Note this is on `ThemeData` directly, not on `colorScheme`.
 
@@ -204,22 +218,26 @@ Text('Horário', style: TextStyle(fontSize: 20, color: Color(0xFF660910)))
 
 | Constant | Color | Type |
 |---|---|---|
-| `BadgeColors.t` | `#FBC11F` | Teórica (T) |
-| `BadgeColors.tp` | `#D3944C` | Teórico-Prática (TP) |
-| `BadgeColors.p` | `#AB4D39` | Prática (P) |
-| `BadgeColors.pl` | `#769C87` | Prática Laboratorial (PL) |
-| `BadgeColors.ot` | `#7CA5B8` | Orientação Tutorial (OT) |
-| `BadgeColors.tc` | `#CDBEB1` | Trabalho de Campo (TC) |
-| `BadgeColors.s` | `#917C9B` | Seminário (S) |
+| Constant | Color | Type |
+|---|---|---|
+| `BadgeColors.t` | !['''#FBC11F'''](https://placehold.co/15x15/FBC11F/FBC11F.png) `#FBC11F` | Teórica (T) |
+| `BadgeColors.tp` | !['''#D3944C'''](https://placehold.co/15x15/D3944C/D3944C.png) `#D3944C` | Teórico-Prática (TP) |
+| `BadgeColors.p` | !['''#AB4D39'''](https://placehold.co/15x15/AB4D39/AB4D39.png) `#AB4D39` | Prática (P) |
+| `BadgeColors.pl` | !['''#769C87'''](https://placehold.co/15x15/769C87/769C87.png) `#769C87` | Prática Laboratorial (PL) |
+| `BadgeColors.ot` | !['''#7CA5B8'''](https://placehold.co/15x15/7CA5B8/7CA5B8.png) `#7CA5B8` | Orientação Tutorial (OT) |
+| `BadgeColors.tc` | !['''#CDBEB1'''](https://placehold.co/15x15/CDBEB1/CDBEB1.png) `#CDBEB1` | Trabalho de Campo (TC) |
+| `BadgeColors.s` | !['''#917C9B'''](https://placehold.co/15x15/917C9B/917C9B.png) `#917C9B` | Seminário (S) |
 
 ### Exam types
 
 | Constant | Color | Type |
 |---|---|---|
-| `BadgeColors.mt` | `#7CA5B8` | Mini-teste (MT) |
-| `BadgeColors.en` | `#769C87` | Exame Normal (EN) |
-| `BadgeColors.er` | `#AB4D39` | Exame de Recurso (ER) |
-| `BadgeColors.ee` | `#FBC11F` | Época Especial (EE) |
+| Constant | Color | Type |
+|---|---|---|
+| `BadgeColors.mt` | !['''#7CA5B8'''](https://placehold.co/15x15/7CA5B8/7CA5B8.png) `#7CA5B8` | Mini-teste (MT) |
+| `BadgeColors.en` | !['''#769C87'''](https://placehold.co/15x15/769C87/769C87.png) `#769C87` | Exame Normal (EN) |
+| `BadgeColors.er` | !['''#AB4D39'''](https://placehold.co/15x15/AB4D39/AB4D39.png) `#AB4D39` | Exame de Recurso (ER) |
+| `BadgeColors.ee` | !['''#FBC11F'''](https://placehold.co/15x15/FBC11F/FBC11F.png) `#FBC11F` | Época Especial (EE) |
 
 ```dart
 // ✅ correct
