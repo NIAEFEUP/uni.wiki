@@ -56,6 +56,22 @@ If you have multiple devices connected, you might need to specify one:
 flutter run -d <DeviceId>
 ```
 
+If you want to fill the app with mock data use:
+
+### mock schedule
+
+```dartvm
+flutter run --dart-define=MOCK_SCHEDULE=true
+```
+
+### mock exams
+
+flutter run --dart-define=MOCK_EXAMS=true
+
+### mock both
+
+flutter run --dart-define=MOCK_SCHEDULE=true --dart-define=MOCK_EXAMS=true
+
 4. **Terminal Controls:** Once running, the terminal becomes your controller:
 
 - `r`: Hot Reload (small changes).
