@@ -66,11 +66,15 @@ flutter run --dart-define=MOCK_SCHEDULE=true
 
 ### mock exams
 
+```dartvm
 flutter run --dart-define=MOCK_EXAMS=true
+```
 
 ### mock both
 
+```dartvm
 flutter run --dart-define=MOCK_SCHEDULE=true --dart-define=MOCK_EXAMS=true
+```
 
 4. **Terminal Controls:** Once running, the terminal becomes your controller:
 
