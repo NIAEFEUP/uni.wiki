@@ -1,5 +1,3 @@
-# Deployment
- 
 > **Read this before touching `.github/workflows/deploy.yaml`.**
 > Releases are mostly automated for Android, but the automation is held together by a few fragile assumptions (merge commits, third-party actions, an untouched `app_version.txt`). iOS has no automation at all today. Know both halves before you change either.
  
