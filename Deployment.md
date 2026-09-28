@@ -1,156 +1,58 @@
-> **Read this before touching `.github/workflows/deploy.yaml`.**
-> Releases are mostly automated for Android, but the automation is held together by a few fragile assumptions (merge commits, third-party actions, an untouched `app_version.txt`). iOS has no automation at all today. Know both halves before you change either.
- 
-## Overview
- 
-Every push to `develop` or `master` can trigger a full release: bump the version, build the app, sign it, and upload it to the Google Play Store. Pull requests are also checked before any of this happens, to make sure the code is formatted, linted, tested, and that nobody hand-edited the version file.
- 
-There are **three workflows** involved, plus a completely **manual iOS process**.
- 
-| Workflow | Runs on | Purpose |
-| --- | --- | --- |
-| `format_lint_test.yaml` | Pull requests, pushes to `master`/`develop` | Format check → lint → tests + coverage |
-| `app_version_integrity.yaml` | Pull requests | Blocks the PR if `app_version.txt` was edited by hand |
-| `deploy.yaml` | Pushes to `master`/`develop`, or manual dispatch | Bumps version, builds, signs, and deploys to Google Play |
- 
-iOS has no workflow file, no Fastlane setup, and no documentation — it is released by hand from a developer's Mac.
- 
+# Release Pipeline Guide
+
+Our release process is fully automated using GitHub Actions. You don't need to manually build the app on your computer or upload files to the app stores. Everything happens automatically based on the branch you merge your code into.
+
+### 1. Merging to `develop` (Beta / Testing)
+When you finish a feature and merge a Pull Request into the `develop` branch:
+- The pipeline automatically increases the app's internal **build number**.
+- It builds both the Android and iOS apps.
+- The Android app is deployed to the **Google Play Store (Beta track)**.
+- The iOS app is deployed to **App Store Connect (TestFlight)**.
+
+This allows the team to test new features internally before releasing them to the public.
+
+### 2. Merging to `master` (Production Release)
+When the code in `develop` is stable and you want to release a new version to the public, you create a PR from `develop` into `master`. 
+
+**Important:** Before merging into `master`, you **must** assign one of the following labels to your PR so the pipeline knows how to change the version number (e.g., from `1.2.3` to `1.3.0`):
+- `major`: Use this for massive changes or total overhauls (e.g., `1.0.0` -> `2.0.0`).
+- `minor`: Use this for new features and normal updates (e.g., `1.2.3` -> `1.3.0`).
+- `hotfix`: Use this for small bug fixes (e.g., `1.2.3` -> `1.2.4`).
+
+Once the PR is merged:
+- The pipeline automatically updates the version number based on the label you selected.
+- It builds the Android and iOS apps.
+- The Android app is deployed to the **Google Play Store (Production track)**.
+- The iOS app is deployed to **App Store Connect (TestFlight)**.
+- Finally, it syncs the new version number back to the `develop` branch so both branches stay aligned.
+
 ---
- 
-## Pull request checks
- 
-### `format_lint_test.yaml`
- 
-Runs on every pull request and on pushes to `master`/`develop`. Three jobs, run in order:
- 
-1. **Format** — checks that all Dart code is formatted correctly. Fails the build if not.
-2. **Lint** — runs `flutter analyze` once formatting passes.
-3. **Test** — runs `flutter test --coverage` once linting passes, then uploads results to **Codecov**.
-Uses **Java 21** and whatever Flutter version is pinned in `.fvmrc`. Needs the `CODECOV_TOKEN` secret to upload coverage.
- 
-```
-# ✅ before opening a PR
-dart format .
-flutter analyze
-flutter test
- 
-# ❌ don't push unformatted code and hope CI fixes it — it will just fail
-```
- 
-### `app_version_integrity.yaml`
- 
-Runs on every pull request. Compares `app_version.txt` against the base branch and fails the PR if a human edited it, with the message *"App version file was modified manually. Skipping deploy"*.
- 
-> 🚩 **Fragile.** This is enforced with low-level Git commands (`git cat-file`, `FETCH_HEAD`) that are hard to read. The intent is simple — only the deploy bot should ever touch this file — but the implementation is easy to break by accident.
- 
-**Never hand-edit `app_version.txt`.** Version numbers are only ever written by the `deploy.yaml` bot commit.
- 
----
- 
-## The release workflow — `deploy.yaml`
- 
-This is the workflow that actually ships the app. It has two jobs: **Build & Bump Version**, then **Deploy to Play Store**.
- 
-### Job 1 — Build & bump version
- 
-1. Checks out the code using a bot account token.
-2. If on `master`, figures out whether the incoming change came from `develop` (a normal release) or was a direct hotfix.
-3. Asks Google Play for the current **beta** and **production** version numbers.
-4. Calculates the next version:
-   - `develop` → new **prerelease** (beta) version.
-   - `master` from `develop` → new **minor** version (e.g. `1.2` → `1.3`).
-   - `master` hotfix → new **patch** version (e.g. `1.2.0` → `1.2.1`).
-5. Writes the new version into `app_version.txt` and `pubspec.yaml`.
-6. Commits the change back to the repo as `Bump app version [no ci]`.
-7. Sets up Java + Flutter.
-8. Decodes the Android keystore and writes `key.properties` so the build can be signed.
-9. Writes the `.env` file from the `UNI_ENV_FILE` variable.
-10. Runs `flutter build appbundle`.
-11. Uploads the resulting `.aab` as a build artifact for the next job.
-### Job 2 — Deploy to Play Store
- 
-1. Downloads the `.aab` built in Job 1.
-2. Uploads it to Google Play:
-   - `develop` → **Beta** track.
-   - `master` → **Production** track.
-3. If it was a production release, triggers `deploy.yaml` again on `develop`, so `develop` picks up the new version number too.
-### Secrets & config it depends on
- 
-| Name | What it's for |
-| --- | --- |
-| `NIAEFEUPBOT_PAT` | Bot account token — pushes version-bump commits, triggers workflows |
-| `GOOGLE_SERVICE_ACCOUNT_JSON` | Credentials for reading/writing to Google Play |
-| `ANDROID_PACKAGE_NAME` | App identifier on Google Play (e.g. `pt.up.fe.ni.uni`) |
-| `ANDROID_KEYSTORE_BASE64` | The signing keystore, base64-encoded |
-| `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_PASSWORD` / `ANDROID_KEY_ALIAS` | Keystore credentials |
-| `UNI_ENV_FILE` | Environment variables baked into the app at build time |
- 
-### ⚠️ Known fragile points
- 
-- **Merge commits are required on `master`.** The workflow finds the merged branch with `git rev-parse origin/master^2`, which only works if the PR into `master` produced a real merge commit. **Squashing or rebasing a PR into `master` will break the release.**
-- **Depends on two third-party GitHub Actions** (`LuisDuarte1/google-play-latest-version-code` and `LuisDuarte1/semver-bump-environment`) for versioning logic. If either repo disappears or ships a breaking change, releases stop working.
----
- 
-## End-to-end Android release
- 
-1. A developer opens a PR from a feature branch into `develop`.
-2. CI runs formatting, linting, tests, and checks nobody hand-edited the version file.
-3. The PR is merged into `develop`.
-4. `deploy.yaml` bumps the beta version, builds, signs, and uploads to the **Beta** track.
-5. Later, `develop` is merged into `master` **via a merge commit** (not squash/rebase).
-6. The same pipeline runs again: bumps a minor version, builds, signs, and uploads to the **Production** track.
-7. `develop` is automatically re-synced with the new production version.
----
- 
-## iOS releases (currently manual)
- 
-There is **no CI, no Fastlane, and no documentation** for iOS. Every release is done by hand:
- 
-1. Pull `master` or `develop` on a Mac.
-2. Open `packages/uni_app/ios/Runner.xcworkspace` in Xcode.
-3. Manually bump the version (in Xcode or `pubspec.yaml`).
-4. Select a signing certificate and provisioning profile (set up locally, per developer, on their own Apple Developer account).
-5. **Product → Archive** in Xcode.
-6. Upload the `.ipa` via Xcode Organizer or the Transporter app.
-7. Distribute to TestFlight or submit for review from App Store Connect in the browser.
-> Because none of this is automated, an iOS release depends entirely on one developer's local machine and Apple account being set up correctly.
- 
----
- 
-## Constraints for any future rework
- 
-Keep these in mind before changing the pipeline:
- 
-- **Flutter/Dart version** is governed by `.fvmrc` — don't hardcode a version in a workflow.
-- **Android** needs Java 21 (`zulu`). **iOS** would need macOS runners and a pinned Xcode version.
-- All Android signing secrets already exist in GitHub and must keep working: `ANDROID_KEYSTORE_BASE64` and friends, plus `GOOGLE_SERVICE_ACCOUNT_JSON`.
-- The bot account (`NIAEFEUPBOT_PAT`) is what allows CI to commit version bumps back to the repo — any rework still needs some way to do this.
-- **Versioning strategy is an open question.** Today, Android versioning is derived by querying Google Play directly. If iOS is added, decide whether it should mirror this, or whether the project should move to a single source of truth (e.g. `pubspec.yaml`) instead.
-- PRs into `master` **must** use merge commits, or the version-bump logic breaks.
----
- 
-## Glossary
- 
-| Term | Meaning |
-| --- | --- |
-| **App Bundle (`.aab`)** | Android's publishing format; Google Play uses it to generate optimized APKs per device. |
-| **Keystore** | The secure file used to cryptographically sign an Android app. |
-| **Artifact** (CI/CD sense) | A file produced by one job and passed on to another, e.g. a build output. |
-| **Codecov** | Third-party service that reports how much of the codebase is covered by automated tests. |
- 
----
- 
-## Do's and don'ts
- 
-### ✅ Do
- 
-- Let CI bump `app_version.txt` and `pubspec.yaml` — never edit them by hand.
-- Merge PRs into `master` with a merge commit.
-- Run `dart format`, `flutter analyze`, and `flutter test` locally before opening a PR.
-- Treat an iOS release as a manual, one-person-at-a-time process until it's automated.
-### ❌ Don't
- 
-- Hand-edit `app_version.txt` — `app_version_integrity.yaml` will fail your PR.
-- Squash or rebase a PR into `master` — it breaks the version-bump step.
-- Assume iOS releases are automated in any way — they currently aren't.
-- Remove or rename the third-party actions (`LuisDuarte1/google-play-latest-version-code`, `LuisDuarte1/semver-bump-environment`) without checking every place they're used — versioning depends on them.
+
+## How the Actions Work
+
+The pipeline (`release.yaml`) consists of three interconnected jobs.
+
+### 1. Bump Version (`version_bump`)
+This job is responsible for semantic versioning (`major.minor.patch+build`), committing changes, and branch synchronization.
+
+- **Version Calculation:** It fetches the absolute highest build number across both `master` and `develop` to prevent app store upload rejections due to duplicate build numbers.
+- **Semantic Bumping:** On `master` merges, it uses the GitHub CLI to read the labels (`major`, `minor`, or `hotfix`) from the merged Pull Request and mathematically increments the respective semantic version segment.
+- **File Update & Commit:** It updates the `version` field in `packages/uni_app/pubspec.yaml` using standard Unix tools and commits this change directly to the repository via the `git-auto-commit-action`.
+- **Synchronization:** If the bump occurred on `master`, it cross-merges the `pubspec.yaml` update back into `develop` to ensure both branches remain perfectly aligned.
+
+### 2. Build & Deploy Android (`release_android`)
+This job compiles the Flutter application into an Android App Bundle (AAB) and uploads it. It runs automatically after `version_bump` completes.
+
+- **Environment Setup:** Configures Java (Zulu 21.x) and Flutter (using the version defined in `.fvmrc`).
+- **Keystore & Variables:** Securely decodes the Android keystore from GitHub Secrets and generates the `android/key.properties` file necessary for app signing. It also injects environment variables into `assets/env/.env`.
+- **Build:** Runs `flutter build appbundle` to generate the production-ready AAB file.
+- **Deploy:** Uses the `r0adkll/upload-google-play` action to submit the bundle. The release track (beta vs. production) is determined dynamically by whether the workflow runs on `develop` or `master`.
+
+### 3. Build & Deploy iOS (`release_ios`)
+This job compiles the application into an iOS App Store Package (IPA) and uploads it to TestFlight. It runs automatically after `version_bump` completes.
+
+- **Environment Setup:** Runs on a macOS runner and initializes the required Flutter version.
+- **Apple Signing Certificates:** Extracts the iOS distribution certificate (`.p12`) and provisioning profile from GitHub Secrets. It creates a temporary macOS keychain, securely installs the certificates, and extracts the `TEAM_ID` and `PROFILE_NAME` dynamically.
+- **Environment Injection:** Creates the `assets/env/.env` file.
+- **Build & Sign:** Modifies Xcode project files (`project.pbxproj`) on the fly to disable automatic code signing in favor of explicit manual signing. It creates an `ExportOptions.plist` mapped to the specific provisioning profile, then executes `flutter build ipa`.
+- **Deploy:** Uses the `apple-actions/upload-testflight-build` action to push the resulting `.ipa` file using the App Store Connect API keys provided in the repository secrets.
