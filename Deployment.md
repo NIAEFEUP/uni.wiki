@@ -1,5 +1,3 @@
-# Release Pipeline Guide
-
 Our release process is fully automated using GitHub Actions. You don't need to manually build the app on your computer or upload files to the app stores. Everything happens automatically based on the branch you merge your code into.
 
 ### 1. Merging to `develop` (Beta / Testing)
