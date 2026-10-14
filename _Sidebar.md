@@ -18,6 +18,7 @@
 * [Authentication Flow](Authentication-Flow)
 * [Data Fetching](Data-Fetching)
 * [Local Storage (DB)](Local-Storage-(Database))
+* [Notification System](Notification-System)
 
 ### CI/CD
 * [Continuous Integration](Continuous-Integration)

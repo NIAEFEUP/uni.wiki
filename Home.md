@@ -15,7 +15,7 @@ If you are new to the project, we recommend following these steps in order:
 Use the **sidebar on the right** to navigate the full documentation. We have organized guides into:
 
 * **Contribution Workflow:** Our git conventions, linting rules, and code generation scripts.
-* **Architecture Deep Dives:** Detailed explanations of our State Management (Riverpod), Authentication, and Data Fetching strategies.
+* **Architecture Deep Dives:** Detailed explanations of our State Management (Riverpod), Authentication, Data Fetching, and Notification System strategies.
 * **CI/CD:** How our automated pipelines build and deploy the application.
 
 ---
