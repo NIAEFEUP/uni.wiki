@@ -1,107 +1,157 @@
-Welcome! This guide will walk you through setting up `uni` on your local machine.
+Welcome! This guide walks you through setting up `uni` on your local machine.
 
-## Manual Installation
-This is the standard and recommended way to get up and running.
+Choose the instructions for your operating system. Linux and macOS contributors should use FVM so the project uses its pinned Flutter version. On Windows, the recommended setup uses VS Code to install Flutter.
 
-### 1. Install Flutter
+## Linux and macOS
 
-#### Using FVM (recommended)
-**uni** is configured to support **FVM (Flutter Version Manager)**. This tools makes it easier to manage different Flutter versions across various projects.
-1. **Install FVM:** To install FVM on your machine, run this command:
+### 1. Install Git, VS Code, and Flutter support
+
+Install [Git](https://git-scm.com/downloads) and [Visual Studio Code](https://code.visualstudio.com/). In VS Code, install the official **Flutter** extension by Dart Code. Install the Dart extension too if VS Code prompts you.
+
+### 2. Install FVM
+
+Open a terminal and run:
+
 ```bash
 curl -fsSL https://fvm.app/install.sh | bash
 ```
-2. **Open uni on the terminal and install Flutter via FVM**:
+
+Close and reopen your terminal, then check that FVM is available:
+
 ```bash
-fvm use
+fvm --version
 ```
-3. From now on, every Flutter command must have `fvm` behind, for example:
+
+### 3. Install Android tools
+
+If you want to develop or run the Android app, install [Android Studio](https://developer.android.com/studio). Open it and complete the setup wizard. In **Tools > SDK Manager**, make sure an Android SDK platform is installed. In **SDK Tools**, install **Android SDK Command-line Tools**, **Android SDK Build-Tools**, **Android SDK Platform-Tools**, and **Android Emulator** if you plan to use an emulator.
+
+You can run the app on an emulator or a physical Android device. Create and start an emulator in Android Studio's **Device Manager**, or connect a phone with **Developer options** and **USB debugging** enabled.
+
+### 4. Install iOS tools (macOS only)
+
+To build or run the iOS app, install [Xcode](https://developer.apple.com/xcode/) from the Mac App Store.
+
+Set up the Xcode command-line tools:
+
 ```bash
-fvm flutter pub get
-``` 
+sudo sh -c 'xcode-select -s /Applications/Xcode.app/Contents/Developer && xcodebuild -runFirstLaunch'
+```
 
-#### Globally
-This is a Flutter project, so you'll need the Flutter SDK. To install Flutter globally on your machine, we recommend using VS Code for that.
-1. **Install VS Code:** Make sure you have [Visual Studio Code](https://code.visualstudio.com/) installed on your machine.
-2. **Install Flutter Extension:**
-    1. Open VS Code and go to the Extensions tab.
-    2. Search for `Flutter` and install the official extension by Dart Code.
-    3. After it installs, it will likely prompt you to also install the Dart extension. Please do.
-3. **Install Flutter SDK:**
-    1. Open the VS Code Command Palette (Ctrl+Shift+P or Cmd+Shift+P).
-    2. Type Flutter: New Project.
-    3. The extension will check if you have the Flutter SDK. If not, it will show a notification prompt with a button to **"Download SDK"**. Click it.
-    4. It will ask you where to save the SDK. Choose a location (like C:\flutter or ~/.local/opt/flutter).
-    5. The extension will download and set up the SDK for you.
-4. **Add Flutter to PATH:**
-    1. Once installed, you need to add Flutter to your system's environment path.
-    2. Find the `bin` folder inside where you just installed the SDK (e.g., `C:\flutter\bin`).
-    3. Follow this guide to [add that folder to your PATH](https://docs.flutter.dev/install/add-to-path).
-#### **Verify**
-1. Close and re-open your terminal or VS Code.
-2. Run `(fvm) flutter doctor -v`. It will check your setup and tell you what other dependencies you might be missing. Fix any issues it reports.
+Agree to the Xcode license:
 
-### 2. Install Platform-Specific Tools
-Next, you need the tools for the specific platform(s) you want to build for:
+```bash
+sudo xcodebuild -license
+```
 
-* **Android:**
-    1. Install [Android Studio](https://developer.android.com/studio) (we recommend installing it through the [JetBrains Toolbox](https://www.jetbrains.com/toolbox-app/)).
-    2. Open Android Studio, go through the setup wizard, and from the "More Actions" menu on the welcome screen, open the **SDK Manager**.
-    3. Make sure you have at least one **Android SDK Platform** installed.
-    4. Go to the **"SDK Tools"** tab and make sure "Android SDK Build-Tools" and "Android SDK Platform-Tools" are installed.
-    5. Run `flutter doctor` again in your terminal. It will check if everything is okay.
-    6. It will likely tell you to accept the Android licenses. Run the command it gives you, which is typically `flutter doctor --android-licenses`, and press `y` to accept all of them.
+Download iOS platform support and the latest simulator runtimes:
 
-* **iOS:**
-    1. Install [**Xcode**](https://developer.apple.com/xcode/)
-    2. Set up **Xcode command-line tools** by running the following command:
-    ```bash
-    sudo sh -c 'xcode-select -s /Applications/Xcode.app/Contents/Developer && xcodebuild -runFirstLaunch'
-    ```
-    3. Agree to **Xcode licenses**:
-    ```bash
-    sudo xcodebuild -license
-    ```
-    4. Download **iOS platform support** and the latest **iOS Simulator runtimes**:
-    ```bash
-    xcodebuild -downloadPlatform iOS
-    ```
-    5. If you are developing on an **Apple Silicon processor**, install **Rosetta 2**:
-    ```bash
-    sudo softwareupdate --install-rosetta --agree-to-license
-    ```
-    6. Install [**CocoaPods**](https://guides.cocoapods.org/using/getting-started.html#installation)
+```bash
+xcodebuild -downloadPlatform iOS
+```
+
+On Apple Silicon Macs, install Rosetta 2 if needed:
+
+```bash
+sudo softwareupdate --install-rosetta --agree-to-license
+```
+
+Install [CocoaPods](https://guides.cocoapods.org/using/getting-started.html#installation) to install the iOS project dependencies.
+
+## Windows
+
+### 1. Install Git and VS Code
+
+Install [Git for Windows](https://git-scm.com/download/win) and [Visual Studio Code](https://code.visualstudio.com/).
+
+In VS Code, open **Extensions**, search for **Flutter**, and install the official Flutter extension by Dart Code. Install the Dart extension too if VS Code prompts you.
+
+### 2. Install Flutter from VS Code
+
+1. Open the Command Palette with **Ctrl+Shift+P**.
+2. Type **Flutter: New Project** and select it.
+3. If VS Code says that it cannot find the Flutter SDK, select **Download SDK**.
+4. Choose a short folder path without spaces, for example `C:\src\flutter`, then select **Clone Flutter**.
+5. When the download finishes, select **Add SDK to PATH** if VS Code offers that option.
+6. Close and reopen VS Code so its terminal can find Flutter.
+
+Check that Flutter is available:
+
+```powershell
+flutter --version
+```
+
+This project's current Flutter version is in the `.fvmrc` file. The VS Code installer installs the current stable Flutter SDK. If you need the exact pinned version, follow Flutter's [Windows installation guide](https://docs.flutter.dev/install/manual) to install that SDK version.
+
+### 3. Install Android tools
+
+Install [Android Studio](https://developer.android.com/studio) and complete its setup wizard. In **Tools > SDK Manager**, make sure an Android SDK platform is installed. In **SDK Tools**, install **Android SDK Command-line Tools**, **Android SDK Build-Tools**, **Android SDK Platform-Tools**, and **Android Emulator** if you plan to use an emulator.
+
+You can run the app on an emulator or a physical Android device. Create and start an emulator in Android Studio's **Device Manager**, or connect a phone with **Developer options** and **USB debugging** enabled.
 
 ## Project Setup
-Once your environment is ready (from the steps above), you can set up the project itself.
 
-1. **Clone the Repository**
-    ```bash
-    git clone git@github.com:NIAEFEUP/uni.git
-    cd uni
-    ```
-2. **Get Dependencies**
-All our app code lives in **packages/uni_app**. This is where you'll do most of your work.
-    ```bash
-    cd packages/uni_app
-    flutter pub get
-    ```
-3. **Install iOS Dependencies (macOS only)**
-If you're on a Mac and want to build for iOS, you need to install the CocoaPods dependencies:
-    ```bash
-    cd ios
-    pod install
-    cd .. 
-    ```
+### 1. Clone the repository
+
+In VS Code, open the Command Palette with **Ctrl+Shift+P** (macOS: **Cmd+Shift+P**), choose **Git: Clone**, and enter:
+
+```text
+https://github.com/NIAEFEUP/uni.git
+```
+
+Choose where to save the project, then open the cloned `uni` folder in VS Code.
+
+### 2. Install the project's Flutter version and dependencies
+
+Open a terminal at the top-level `uni` folder (the folder containing `.fvmrc`).
+
+On Linux or macOS, install and select the Flutter version pinned by the project:
+
+```bash
+fvm use
+fvm flutter --version
+fvm flutter doctor -v
+fvm flutter pub get
+```
+
+On Windows, use the Flutter SDK installed through VS Code:
+
+```powershell
+flutter doctor -v
+flutter pub get
+```
+
+If you are using Android, accept the Android SDK licenses when Flutter asks you to. You can also run the command for your operating system yourself. On Linux or macOS:
+
+```bash
+fvm flutter doctor --android-licenses
+```
+
+On Windows:
+
+```powershell
+flutter doctor --android-licenses
+```
+
+All app code lives in `packages/uni_app`, which is where you will do most of your work. The repository's top-level folder is the Dart workspace, so run `pub get` there.
+
+### 3. Install iOS dependencies (macOS only)
+
+If you are developing for iOS, install the CocoaPods dependencies:
+
+```bash
+cd packages/uni_app/ios
+pod install
+```
 
 ## You're Ready to Go!
-That's it! You should now be able to run the app. Head over to the [[Running the App]] guide for the next steps.
+
+You should now be able to run the app. See the [[Running the App]] guide for next steps.
 
 ## Alternative Setup: Using Nix
-If you're on **Linux** or **macOS** and familiar with [Nix](https://nixos.org/), you can use it to get a complete, reproducible development environment automatically.
 
-**Steps:**
-    
-1. **Install Nix:** If you don't have it, follow the [official Nix installation guide](https://nixos.org/download.html).
-2. **Enter the Shell:** From the root of the repository, just run `nix develop`. This command will download all the dependencies defined in flake.nix (this might take a while the first time) and drop you into a new shell. Inside this shell, you have the correct flutter version and all other tools.
-3. **Continue to Project Setup:** You can now skip the "Main Setup" and go directly to the **Project Setup** section to clone the repo and get dependencies.
+If you use Linux or macOS and are already familiar with [Nix](https://nixos.org/), you can use it to create a reproducible development environment.
+
+1. Install Nix using the [official installation guide](https://nixos.org/download.html).
+2. From the repository's top-level folder, run `nix develop`. The first run downloads the dependencies defined in `flake.nix` and may take a while.
+3. Continue with the **Project Setup** section above. The Nix shell provides the Flutter version and other tools required by the project.
