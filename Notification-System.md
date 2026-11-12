@@ -9,18 +9,18 @@ Each notification type then lives in its own file next to it, under
 
 ## The design principle
 
-The whole system rests on two responsibilities that are kept deliberately apart:
+The system is split into two parts:
 
-- **`NotificationManager` orchestrates.** Permissions, the background worker, session refresh, the storage of when things last ran.
-- **`Notification` decides what and when to show**, via its `trigger`.
+- **`NotificationManager`**: Handles permissions, the background worker, session refresh, and the storage of when things last ran.
+- **`Notification`**: Handles what and when to show, via its `trigger`.
 
-The creator of a notification picks the trigger type. The manager just branches on it. This means adding a new notification never requires touching the manager.
+The notification picks its trigger type, and the manager just branches on it. Adding a new type never requires touching the manager.
 
 ---
 
 ## 1. The `Notification` base class
 
-Every notification type extends the abstract `Notification` class. The contract is intentionally declarative, most members being simple getters that describe *what* the notification is.
+Every notification type extends the abstract `Notification` class. Most members are simple getters that describe *what* the notification is.
 
 ```dart
 abstract class Notification {
@@ -29,29 +29,33 @@ abstract class Notification {
   bool get defaultEnabled;
 
   NotificationChannel get channel;
-  NotificationIdStrategy get idStrategy;
+  int get id;
   NotificationTrigger get trigger;
 
-  NotificationImage? get image => null;
-  NotificationGroup? get group => null;
   Duration? get ttl => null;
 
   Future<(String, String)> buildContent(Session session);
 
-  int get id => switch (idStrategy) {
-    FixedNotificationId(:final id) => id,
-  };
+  String userFacingTitle(BuildContext context);
+
+  IconData get icon;
 
   bool isEnabled(SharedPreferences prefs) =>
       prefs.getBool(prefsToggleKey) ?? defaultEnabled;
 
-  NotificationDetails get details =>
-    channel.toDetails(image: image, group: group);
+  NotificationDetails get details => channel.toDetails();
 
   Future<void> display(
     (String, String) content,
     FlutterLocalNotificationsPlugin localNotificationsPlugin,
-  );
+  ) {
+    return localNotificationsPlugin.show(
+      id: id,
+      title: content.$1,
+      body: content.$2,
+      notificationDetails: details,
+    );
+  }
 }
 ```
 
@@ -59,20 +63,20 @@ abstract class Notification {
 
 | Member | Type | Purpose |
 |---|---|---|
-| `uniqueID` | `String` | Stable key. Storage key, log messages, registry identity. Ex: `'tuition-notification'`. |
-| `prefsToggleKey` | `String` | `SharedPreferences` key of the user-facing toggle. See section 6. |
-| `defaultEnabled` | `bool` | Value used when the key was never written. Tuition: `true`. |
+| `uniqueID` | `String` | Stable key. Storage key, log messages, registry identity. Ex: `'test-notification'`. |
+| `prefsToggleKey` | `String` | `SharedPreferences` key of the user-facing toggle. See section 8. |
+| `defaultEnabled` | `bool` | Value used when the key was never written. |
 | `channel` | `NotificationChannel` | Android channel + iOS presentation settings, in one declaration. |
-| `idStrategy` | `NotificationIdStrategy` | How the platform notification id is chosen. |
+| `id` | `int` | Platform notification id. Re-showing a notification replaces the previous one with the same id. Pick an id nothing else uses. |
 | `trigger` | `NotificationTrigger` | The decision of *when* to fire. See section 3. |
-| `image` | `NotificationImage?` | Optional attachment. Defaults to `null`. |
-| `group` | `NotificationGroup?` | Optional grouping. Defaults to `null` (no grouping). |
 | `ttl` | `Duration?` | Optional time-to-live after firing. Defaults to `null`. See section 5. |
 | `buildContent()` | `Future<(String, String)>` | Produces the `(title, body)`. |
+| `userFacingTitle()` | `String` | The name of the type shown in the settings. Resolved with a `BuildContext`, so it's never needed in a background isolate. See section 8. |
+| `icon` | `IconData` | The icon of the type shown in the settings. See section 8. |
 
 ### Two things to get right
 
-**`buildContent` must be dynamic and locale-aware.** A hardcoded string is wrong since the content depends on live session data (a countdown, a course name, a room). The current tuition strings are still hardcoded Portuguese, which is a known gap, not a pattern to copy.
+**`buildContent` must be dynamic and locale-aware.** A hardcoded string won't work, since the content depends on live session data (a countdown, a course name, a room).
 
 ```dart
 // content derived from live data: correct ✅
@@ -80,7 +84,7 @@ abstract class Notification {
 Future<(String, String)> buildContent(Session session) async {
   final duration = _dueDate.difference(DateTime.now());
   return (
-    'O prazo limite para as propinas está a acabar',
+    'O prazo limite está a acabar',
     duration.toFormattedString(
       'Falta {} para a data limite',
       'Faltam {} para a data limite',
@@ -91,7 +95,7 @@ Future<(String, String)> buildContent(Session session) async {
 // static content, no locale awareness: wrong ❌
 @override
 Future<(String, String)> buildContent(Session session) async =>
-    const ('Tuition', 'Your tuition is due');
+    const ('Reminder', 'Your reminder is due');
 ```
 
 **Do not rely on instance state across polls.** The manager constructs a **new instance on every poll** via the factory in `notificationMap`:
@@ -107,7 +111,7 @@ State set during `shouldFire` and read in `buildContent` is safe, because both a
 
 ---
 
-## 2. Shared value types
+## 2. Shared types and ids
 
 ### `NotificationChannel`
 
@@ -126,61 +130,52 @@ One declaration covers both platforms, so you never write the Android and iOS va
 ```dart
 @override
 NotificationChannel get channel => const NotificationChannel(
-  androidId: 'propinas-notificacao',
-  androidName: 'propinas-notificacao',
+  androidId: 'test-notificacao',
+  androidName: 'test-notificacao',
 );
 ```
 
-### `NotificationImage`
+### Platform ids
 
-A sealed class with three variants. **This is a resource, a file path, or raw bytes**. Passing a widget here will not compile.
-
-| Variant | Android | iOS |
-|---|---|---|
-| `DrawableNotificationImage(name)` | `DrawableResourceAndroidBitmap` | not supported |
-| `FileNotificationImage(path)` | `FilePathAndroidBitmap` | `DarwinNotificationAttachment` |
-| `BytesNotificationImage(bytes)` | `ByteArrayAndroidBitmap` | not supported |
-
-If you need both platforms to show an image, use `FileNotificationImage` and write the file to disk first.
-
-### `NotificationGroup`
-
-| Field | Default | Android | iOS |
-|---|---|---|---|
-| `groupKey` | required | `groupKey` | `threadIdentifier` |
-| `isSummary` | `false` | `setAsGroupSummary` | - |
-
-Leave `group` as `null` for a standalone notification.
-
-### `NotificationIdStrategy`
-
-A sealed class, currently with one variant: `FixedNotificationId(id)`.
-
-This exists because the previous implementation hardcoded `id: 2` for everything, which collides as soon as there is more than one notification type. A **fixed id means re-showing replaces the previous notification in place** rather than stacking a second one. Pick an id nothing else uses.
-Currently used Ids:
-- tuition is `2`.
+Every type declares a fixed platform id:
 
 ```dart
 @override
-NotificationIdStrategy get idStrategy => const FixedNotificationId(2);
+int get id => 5;
 ```
+
+A fixed id means **re-showing replaces the previous notification in place** rather than stacking a second one. Ids are declared by hand, so they must be unique across every type the app can show.
+
+`NotificationManager` asserts uniqueness at poll time in debug builds, so a collision fails loudly during development instead of silently replacing another notification.
+
+Currently used ids:
+
+- `ScheduledTestNotification` is `5`.
+- `TestNotification` is `3` (debug-only, not in `notificationMap`).
+
+> The assert covers `settingsNotifications`, so it includes `TestNotification`
+> even though that type isn't in `notificationMap`. While the debug type is
+> around, treat `3` as taken.
+
+The Android small icon is set once, in `_ensurePluginInitialized`, with
+`AndroidInitializationSettings('ic_launcher_monochrome')`. That drawable must
+exist in the app's `res/`; a separate PNG dropped into `res/drawable/` isn't
+used unless the initialization settings point at it.
 
 ---
 
 ## 3. Triggers
 
-`NotificationTrigger` is a sealed class with two variants. This is the most important decision you make when adding a notification.
+`NotificationTrigger` is a sealed class with two variants. This is the main decision when adding a notification.
 
 | | `PollTrigger` | `ScheduledTrigger` |
 |---|---|---|
 | Question it answers | "Should this fire *right now*?" | "When exactly does this fire?" |
 | Callback | `shouldFire(session, now)` | `nextFireTime(session)` |
 | Needs network + session | Yes | No |
-| Rate limiting | `throttle`, via storage | None — fires once |
+| Rate limiting | `throttle`, via storage | None. The OS holds the pending request. |
 | Enforced by | Workmanager / `Timer.periodic` | OS `AlarmManager` / `UNNotificationRequest` |
 | Typical use | Condition-based alerts | Exact-time reminders |
-
-> ⚠️ **`ScheduledTrigger` is implemented but not yet used in production.** No notification type in the app currently uses it, and it is not yet ready on Android. See the caveats below before relying on it.
 
 ### `PollTrigger`
 
@@ -203,10 +198,10 @@ NotificationTrigger get trigger =>
     PollTrigger(throttle: const Duration(hours: 12), shouldFire: _shouldFire);
 
 Future<bool> _shouldFire(Session session, DateTime now) async {
-  final feesFetcher = CurrentAccountFetcher();
+  final fetcher = CurrentAccountFetcher();
   DateTime? dueDate;
   try {
-    dueDate = parseFeesNextLimit(await feesFetcher.getUserFeesResponse(session));
+    dueDate = parseFeesNextLimit(await fetcher.getUserFeesResponse(session));
   } catch (_) {
     return false;
   }
@@ -237,16 +232,18 @@ class ScheduledTrigger extends NotificationTrigger {
 }
 ```
 
-Returning `null` from `nextFireTime` cancels any pending notification for that id. `allowWhileIdle` maps to `androidScheduleMode.exactAllowWhileIdle` versus `exact`.
+Returning `null` from `nextFireTime` cancels any pending notification for that id. Returning a time that is already in the past cancels it too, so a stale target can't fire immediately.
 
-> **Why this exists at all:** Workmanager periodic tasks are inexact so the platform may defer them by up to roughly 15 minutes, which for exact-time notifications is too long to wait. Exact-time reminders have to go through the OS scheduler.
+On Android, the manager asks `canScheduleExactNotifications()`. If exact alarms aren't allowed, it falls back to the inexact schedule mode instead of failing. `allowWhileIdle` maps to `exactAllowWhileIdle` versus `exact` (or their inexact counterparts).
 
-#### ⚠️ Caveats before you use `ScheduledTrigger`
+> **Why not just use Workmanager?** Its periodic tasks are inexact, so the platform can defer them by around 15 minutes. That's too late for an exact-time reminder, so those go through the OS scheduler instead.
 
-- **Android exact-alarm permission is not declared.** `SCHEDULE_EXACT_ALARM` is absent from `AndroidManifest.xml` (only `POST_NOTIFICATIONS` is present). Add it before shipping a type that uses this trigger.
-- **No boot receiver.** Scheduled notifications do not survive a device reboot. A reschedule-on-boot handler still needs to be written.
-- **Reschedule points are incomplete.** Login and the app-start paths need to call into the scheduling path for the pending notification to be re-registered.
-- **Timezone setup is partial.** `tz.local` defaults to UTC. For one-shot schedules this is harmless since only the instant matters, but it must be revisited before repeating schedules land.
+#### Caveats
+
+- **Timezone setup is partial.** `tz.local` defaults to UTC. For one-shot schedules this is harmless, since only the instant matters. It needs another look before repeating schedules land.
+- **Content is built at schedule time, not fire time.** `buildContent` runs during the poll that calls `zonedSchedule`, so the text is frozen from that moment. It can be up to one worker period stale, and it doesn't reflect anything that changes between scheduling and firing. The worker rebuilds it on the next poll, which reschedules and refreshes the text.
+- **No production type uses this trigger yet.** The debug `ScheduledTestNotification` exercises the path. Enabling it from the settings asks for the exact-alarm permission on Android.
+- **Rescheduling depends on the worker.** Pending schedules are re-registered when the worker next runs. On Android the plugin's boot receiver also restores them after a reboot.
 
 ---
 
@@ -257,14 +254,15 @@ Returning `null` from `nextFireTime` cancels any pending notification for that i
 Nothing is registered at runtime. The background worker spins up in a context where your code has no chance to run first, so every type must be declared up front:
 
 ```dart
-// notifications.dart — top of file
+// notifications.dart, top of file
 Map<Type, Notification Function()> notificationMap = {
-  TuitionNotification: TuitionNotification.new,
+  // DEBUG: remove before merging this PR.
+  ScheduledTestNotification: ScheduledTestNotification.new,
 };
 ```
 
 ```dart
-// background_callback.dart — the Workmanager entry point
+// background_callback.dart, the Workmanager entry point
 const taskMap = {
   'pt.up.fe.ni.uni.notificationworker': (
     NotificationManager.updateAndTriggerNotifications,
@@ -273,7 +271,10 @@ const taskMap = {
 };
 ```
 
-**A notification type missing from `notificationMap` will never fire, and nothing will report an error.** This is the single most common mistake (see section 6).
+**A notification type missing from `notificationMap` will never fire, and nothing will report an error.** This is the mistake to watch for.
+
+`registeredNotifications` is `notificationMap` mapped to instances.
+`settingsNotifications` builds the settings list from it, so a type that isn't registered only gets a toggle if it's the debug one.
 
 ### The call chain
 
@@ -284,7 +285,7 @@ Workmanager / Timer
               └─► NotificationManager.updateAndTriggerNotifications()
 ```
 
-`updateAndTriggerNotifications` is `static` and takes no arguments. That is a hard constraint, it is the Workmanager entry point signature and cannot change.
+`updateAndTriggerNotifications` is `static` and takes no arguments. That's a hard constraint: it's the Workmanager entry point signature and can't change.
 
 ### Platform differences
 
@@ -295,16 +296,16 @@ Workmanager / Timer
 | Isolate | Background isolate, runs with the app terminated | **Main isolate** |
 | Constraint | Requires connected network | None |
 
-On Android the worker runs in a **fresh isolate** when the app has been terminated. On iOS and web we cannot register plugins in a background isolate with the current Flutter version, so the task runs on the main isolate: once immediately after the worker is built, then every hour. See `session_provider.dart`, which delays `initializeNotifications()` by 20 seconds after login so the app has settled first.
+On Android the worker runs in a **fresh isolate** when the app has been terminated. On iOS and web we can't register plugins in a background isolate with the current Flutter version, so the task runs on the main isolate: once immediately after the worker is built, then every hour. See `session_provider.dart`, which delays `initializeNotifications()` by 20 seconds after login so the app has settled first.
 
 ### Per-isolate plugin initialization
 
-This is subtle enough to be worth stating outright. The manager keeps **two separate guards**:
+The manager keeps **two separate guards**, and they can't be merged:
 
 - `_initialized` - has `initializeNotifications()` run? Guards the whole setup, once per app lifetime.
 - `_pluginInitialized` - is the plugin itself ready? Guards `_ensurePluginInitialized()`, **once per isolate**.
 
-They cannot be the same flag. `updateAndTriggerNotifications` may run in a Workmanager isolate where `initializeNotifications()` was never called, so the in-loop plugin init is the only initialisation that happens there.
+They can't be the same flag. `updateAndTriggerNotifications` may run in a Workmanager isolate where `initializeNotifications()` was never called, so the in-loop plugin init is the only initialization that happens there.
 
 ### The poll body
 
@@ -318,6 +319,8 @@ static Future<void> updateAndTriggerNotifications() async {
 
   await _ensurePluginInitialized();
   final notificationStorage = await NotificationTimeoutStorage.create();
+
+  _assertIdSpacesAreDisjoint();
 
   for (final value in notificationMap.values) {
     final notification = value();
@@ -336,13 +339,15 @@ Note the ordering and the isolation:
 1. Load preferences and the saved session. **Bail out entirely if there is no session**. Notifications are always user-specific.
 2. Refresh the session before use, since it may have expired while the app was closed. See [[Authentication Flow]].
 3. Initialise the plugin and open the storage.
-4. Loop every registered type, each wrapped in its **own** try/catch so one broken notification cannot starve the rest.
+4. Assert that the declared platform ids are unique across the registered and settings-only types (debug builds only).
+5. Loop every registered type, each wrapped in its **own** try/catch so one broken notification can't starve the rest.
 
-### What `_processNotification` does, in order
+### What the manager does, in order
 
-1. **TTL expiry** - if a `ttl` is set and has elapsed, `cancel(id)` and clear the record.
-2. **Settings toggle** - if the user disabled this type, return. For a `ScheduledTrigger`, also cancel any pending notification, so disabling actually stops a future one from firing.
-3. **Branch on the trigger** - `PollTrigger` throttles then checks then displays; `ScheduledTrigger` resolves and reschedules.
+1. **Master switch** - if notifications are disabled in general, cancel the type's current notification and return. This applies even when the type's own toggle is on.
+2. **TTL expiry** - if a `ttl` is set and has elapsed, `cancel(id)` and clear the record.
+3. **Settings toggle** - if the user disabled this type, return. For a `ScheduledTrigger`, also cancel any pending notification, so disabling actually stops a future one from firing.
+4. **Branch on the trigger** - `PollTrigger` throttles then checks then displays; `ScheduledTrigger` resolves and reschedules.
 
 ---
 
@@ -356,7 +361,6 @@ Two different timers that sound similar and mean different things.
 | Measures | Time between **checks** | Time a notification **stays visible** after firing |
 | Enforced by | `NotificationTimeoutStorage` | `cancel(id)` on a later poll |
 | Default | required | `null` |
-| Tuition value | `12 hours` | `null` (persists until dismissed) |
 
 A `throttle` of 12 hours means "do not even check more often than every 12 hours". How often the user actually sees something depends entirely on what `shouldFire` returns.
 
@@ -371,54 +375,81 @@ Both live in the same file, at `<applicationDocumentsDirectory>/notificationTime
 
 It has to be on disk rather than in memory: Android Workmanager cold-starts in a fresh isolate, so in-memory state resets on every run.
 
-`ScheduledTrigger` ignores the file entirely while the OS persists its scheduled requests natively.
+`ScheduledTrigger` doesn't use the throttle key; the OS persists the scheduled request natively. A `ttl` on a scheduled notification still writes `<uniqueID>_firedAt`, measured from the scheduled fire time.
 
-### Two subtleties worth knowing
+### Four things that trip people up
 
 **A missing throttle key means "run now".** `getLastTimeNotificationExecuted` returns the Unix epoch for an unknown id, so a brand new notification fires on its very first check.
 
 **The throttle timestamp is recorded even when the check fails.** The write sits in a `finally` block, so an exception or a `false` from `shouldFire` still advances the clock. This is intended, since it stops a broken fetcher from hammering the API on every poll.
 
-**TTL expiry is only as timely as the poll.** It is checked at the top of the next `_processNotification` call, so a cancelled notification can linger for up to one worker period. On Android that is up to an hour.
+**Re-firing resets the TTL.** Every successful `PollTrigger` fire writes a new `_firedAt` timestamp. If `throttle` is shorter than `ttl` and `shouldFire` keeps returning `true`, the notification is re-shown on each throttle window and the TTL clock restarts, so it never expires while the condition holds. TTL is really "clean up after the condition clears", not a hard cap on how long a notification is visible. Don't set `ttl` shorter than `throttle` and expect the notification to disappear.
+
+**TTL expiry is only as timely as the poll.** It's checked at the top of the next `_processNotification` call, so a cancelled notification can linger for up to one worker period. On Android that's up to an hour.
 
 ---
 
 ## 6. Adding a new notification
 
-This example is a step by step of a possible `ExamReminderNotification`.
+Here's a step-by-step for a possible `ExamReminderNotification`.
+
 ### Step 1 - Create the file
 
 `packages/uni_app/lib/controller/background_workers/notifications/<your_type>.dart`, extending `Notification`.
 
-
 ### Step 2 - Implement the required members
 
-`uniqueID`, `prefsToggleKey`, `defaultEnabled`, `channel`, `idStrategy`, `trigger`, and `buildContent`.
+`uniqueID`, `prefsToggleKey`, `defaultEnabled`, `channel`, `id`, `trigger`, `buildContent`, `userFacingTitle` and `icon`.
+
+The last two are what the settings screen shows. They live on the type, so
+adding a notification stays a one-file change and a settings row can't go
+missing while the type is registered.
+
+```dart
+@override
+String userFacingTitle(BuildContext context) => S.of(context).exam_reminder;
+
+@override
+IconData get icon => Icons.event_outlined;
+```
+
+> The key above is illustrative; add the real string to the ARB files.
+
+> `Notification` clashes with the `Notification` of Flutter's
+> `NotificationListener`. Import Flutter with `hide Notification` in the file
+> that declares the type.
 
 ### Step 3 - Pick a trigger and an unused id
 
-Choose `PollTrigger` for a condition ("is the deadline within 3 days?") and `ScheduledTrigger` for an exact time ("the exam starts at 10:00"). Use a `FixedNotificationId` that no other type uses.
+Choose `PollTrigger` for a condition ("is the deadline within 3 days?") and `ScheduledTrigger` for an exact time ("the exam starts at 10:00"). Declare an `id` that no other type uses.
 
 ### Step 4 - Register it in `notificationMap`
 
 ```dart
 Map<Type, Notification Function()> notificationMap = {
-  TuitionNotification: TuitionNotification.new,
+  // DEBUG: remove before merging this PR.
+  ScheduledTestNotification: ScheduledTestNotification.new,
   ExamReminderNotification: ExamReminderNotification.new, // don't forget
 };
 ```
 
-**This step is mandatory.** Skipping it produces a notification that compiles, analyses clean, and never fires.
+**Don't skip this one.** Otherwise it compiles, analyses clean, and never fires.
 
 ### Step 5 - Add the settings toggle, if user-facing
 
-Add a row to `NotificationsDialog` (`lib/view/profile/widgets/notifications_dialog.dart`) with a switch that writes `prefsToggleKey` via `PreferencesController`. Look at `TuitionNotificationSwitch` for the pattern. The manager reads the key through `isEnabled()` and skips the notification entirely when it is off.
+Nothing to do here. The settings card builds one row per
+registered type, so a type that is in `notificationMap` and declares
+`prefsToggleKey` gets a switch automatically. The manager reads that key
+through `isEnabled()` and skips the notification entirely when it's off.
+
+Only add a row by hand if a type needs something the generic row can't
+express (a description or a custom icon, for example). See section 8.
 
 ### Other things to keep in mind
 
-- **Do not re-check the settings toggle inside `shouldFire`.** `TuitionNotification._shouldFire` calls `getTuitionNotificationToggle()` even though the manager already gates on `isEnabled()` immediately before. Harmless, but redundant.
+- **Do not re-check the settings toggle inside `shouldFire`.** The manager already gates on `isEnabled()` immediately before.
 - **Do not rename an `androidId` after release.** The channel is created once on the device; changing the id leaves the old channel orphaned in system settings.
-- **Do not use `ScheduledTrigger` on Android** until `SCHEDULE_EXACT_ALARM` and the boot receiver are in place.
+- **Do not reuse a platform id.** Two types with the same `id` replace each other silently.
 
 ---
 
@@ -428,22 +459,109 @@ Add a row to `NotificationsDialog` (`lib/view/profile/widgets/notifications_dial
 
 - Register every new type in `notificationMap`.
 - Make `buildContent` dynamic and locale-aware.
-- Pick an unused `FixedNotificationId`, and keep track of which ids are taken.
+- Pick an unused `id`, and keep track of which ids are taken.
 - Swallow network errors inside `shouldFire` and return `false`.
 - Use `ttl` for anything time-sensitive, so stale reminders disappear.
-- Set `image` via `FileNotificationImage` if you need it on both platforms.
-- Group related notifications with a shared `groupKey`.
+- Set `ttl` longer than `throttle`, or expect the notification to keep being re-shown while the condition holds.
+- Declare `userFacingTitle` and `icon`, so the type shows up in the settings on its own.
 
 ### ❌ Don't
 
-- Add a type and forget the `notificationMap` entry, it will silently never run.
+- Add a type and forget the `notificationMap` entry; it will silently never run.
 - Assume instance fields survive between polls; a new instance is built every time.
 - Treat `throttle` as a display frequency. It limits *checks*.
-- Spell the tuition prefs key correctly.
 - Write static or non-localized content in `buildContent`.
-- Put a Flutter widget into `NotificationImage`.
 - Rename an existing `androidId`.
 - Skip the `try`/`catch` in `shouldFire` and let network errors escape.
+- Reuse a platform `id` across two types.
+- Set `ttl` shorter than `throttle` and expect the notification to disappear on its own.
+- Add a settings row by hand for a type that's already in `notificationMap`. The card builds those rows itself.
+
+---
+
+## 8. The settings
+
+The notification settings live in the profile, under **Settings**. The card only
+shows when `settingsNotifications` isn't empty, so a build with no types doesn't
+show an empty card. While the debug `TestNotification` is appended, the list is
+never empty, so the card always shows. The guard only does real work once the
+debug type is gone.
+
+There's no dialog anymore: the card holds the rows directly. `NotificationRows`
+is the card's child, a `Column` of `ProfileListTile`s like the other settings
+rows.
+
+`settingsNotifications` is `registeredNotifications` plus the debug
+`TestNotification`. The debug type is deliberately **not** in
+`notificationMap`, since registering it would ship a test notification to
+every user. It's still configurable while the debug tooling is around, and
+the master switch covers it.
+
+### The master switch and the per-type switches
+
+The card shows the master switch on top and one switch per type below it:
+
+```
+🔔 Enable notifications          [switch]   ← master
+⏰ Scheduled test notification   [switch]   ← one per registered type
+🐞 Test notification (debug)     [switch]   ← debug-only type
+```
+
+**The master switch is independent.** It gates every type on top of each
+type's own toggle, and lives in its own prefs key (`notifications_enabled`,
+default `true`). It only changes when it's pressed, and turning a single type
+on or off never touches it.
+
+Pressing the master is a shortcut: it writes the new value to the master key
+**and** to every per-type key, so everything turns on or off at once. The
+per-type switches then match what will actually be sent while the master is on.
+
+With the master off, nothing is sent, even a type whose own switch is on.
+Turning a type on while the master is off just prepares it for later; it won't
+fire in the meantime.
+
+### Turning something off takes it down
+
+Turning a type off, or the master off, cancels what's currently on screen
+right away, instead of leaving it in the tray until its time-to-live:
+
+```dart
+NotificationManager.cancel(notification);  // one type
+```
+
+`setAll(false)` calls `cancel` for every entry in `settingsNotifications`, so
+the master switch also clears the debug type that isn't in
+`notificationMap`.
+
+The manager also checks the master on every poll, and takes down what's on
+screen when it's off, so the master also applies to notifications that were
+already posted before it was switched off.
+
+Enabling a scheduled type, or turning the master on while one is registered,
+also checks the Android exact-alarm permission and requests it if needed, so
+the schedule isn't silently downgraded.
+
+### The code
+
+Everything lives in `lib/view/profile/widgets/notification_rows.dart`:
+
+| Widget | Purpose |
+|---|---|
+| `NotificationRows` | The master row plus one row per settings type. It's the child of the settings card. |
+| `NotificationMasterSwitch` | The master switch. |
+| `NotificationTypeSwitch` | One type's switch. |
+| `settingsNotifications` | The types the settings list shows: the registered ones plus the debug one. |
+
+The state lives in `NotificationSettingsNotifier`, a Riverpod
+`StateNotifier` exposed as `notificationSettingsProvider`. Riverpod rather
+than `setState` because the master switch drives every row at once, and the
+rows have to stay in sync with it.
+
+> The rows are `ProfileListTile`s, **not** `ModalInfoRow`s. The latter is
+> built for `ModalDialog`: it draws a hairline top border and uses a dense
+> layout that doesn't match the rest of the settings card. `ListTile` also
+> can't take a whole list of rows as its `trailing`; that slot has a 48px
+> height limit, so a `Column` of rows overflows and takes the whole tile width.
 
 ---
 
