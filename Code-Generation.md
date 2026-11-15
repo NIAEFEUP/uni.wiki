@@ -49,7 +49,7 @@ We use `json_serializable` to convert Dart objects to and from JSON (for APIs).
 
 - **Trigger:** Changes to classes annotated with `@JsonSerializable`.
 
-## 3. Translations (Intl)
+## 3. Translations (gen-l10n)
 
 Translations work a bit differently. They don't use `build_runner` in the same way.
 
@@ -57,25 +57,22 @@ Translations work a bit differently. They don't use `build_runner` in the same w
 
 - `packages/uni_app/lib/l10n/intl_en.arb` (English)
 
-- `packages/uni_app/lib/l10n/intl_pt_PT.arb` (Portuguese)
+- `packages/uni_app/lib/l10n/intl_pt.arb` (Portuguese)
 
 **How to Update:**
 
-1. Add your keys and values to the `.arb` files.
+1. Add your keys and values to the `.arb` files in the `uni_app/l10n` folder.
 
-2. Run the generation command:
+2. Generate the translation .dart files by running the following command inside the `uni_app` folder:
 
 ```bash
-dart pub global activate intl_utils 2.1.0
-dart pub global run intl_utils:generate
+flutter gen-l10n
 ```
-
-_(Note: VS Code with the Flutter extension will often do this automatically when you save an `.arb` file!)_
 
 **Usage:**
 
 ```dart
-import 'package:uni/generated/l10n.dart';
+import 'package:uni/generated/l10n/l10n.dart';
 
 // Inside a widget build method
 Text(S.of(context).myNewStringKey);
