@@ -63,7 +63,7 @@ Translations work a bit differently. They don't use `build_runner` in the same w
 
 1. Add your keys and values to the `.arb` files in the `uni_app/l10n` folder.
 
-2. Generate the translation .dart files by running the following command inside the `uni_app` folder:
+2. Generate the translation `.dart` files by running the following command inside the `uni_app` folder:
 
 ```bash
 flutter gen-l10n
