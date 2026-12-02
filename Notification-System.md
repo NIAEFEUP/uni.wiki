@@ -151,11 +151,11 @@ A fixed id means **re-showing replaces the previous notification in place** rath
 Currently used ids:
 
 - `ScheduledTestNotification` is `5`.
-- `TestNotification` is `3` (debug-only, not in `notificationMap`).
+- `TestNotification` is `3` (debug-only, never in `notificationMap`).
 
 > The assert covers `settingsNotifications`, so it includes `TestNotification`
-> even though that type isn't in `notificationMap`. While the debug type is
-> around, treat `3` as taken.
+> in debug builds even though that type isn't in `notificationMap`. While the
+> debug type is around in debug builds, treat `3` as taken.
 
 The Android small icon is set once, in `_ensurePluginInitialized`, with
 `AndroidInitializationSettings('ic_launcher_monochrome')`. That drawable must
@@ -232,7 +232,11 @@ class ScheduledTrigger extends NotificationTrigger {
 }
 ```
 
-Returning `null` from `nextFireTime` cancels any pending notification for that id. Returning a time that is already in the past cancels it too, so a stale target can't fire immediately.
+Returning `null` from `nextFireTime`, or a time that is already in the past,
+cancels the notification only when there is still a pending schedule for that
+id. If the notification has already been delivered, the poll leaves it alone;
+this matters for notifications with `ttl == null`, which are meant to remain
+until the user dismisses them.
 
 On Android, the manager asks `canScheduleExactNotifications()`. If exact alarms aren't allowed, it falls back to the inexact schedule mode instead of failing. `allowWhileIdle` maps to `exactAllowWhileIdle` versus `exact` (or their inexact counterparts).
 
@@ -244,6 +248,7 @@ On Android, the manager asks `canScheduleExactNotifications()`. If exact alarms 
 - **Content is built at schedule time, not fire time.** `buildContent` runs during the poll that calls `zonedSchedule`, so the text is frozen from that moment. It can be up to one worker period stale, and it doesn't reflect anything that changes between scheduling and firing. The worker rebuilds it on the next poll, which reschedules and refreshes the text.
 - **No production type uses this trigger yet.** The debug `ScheduledTestNotification` exercises the path. Enabling it from the settings asks for the exact-alarm permission on Android.
 - **Rescheduling depends on the worker.** Pending schedules are re-registered when the worker next runs. On Android the plugin's boot receiver also restores them after a reboot.
+- **Debug test type is gated.** `ScheduledTestNotification` is only added to `notificationMap` in debug builds, so it can't be polled or scheduled in release builds.
 
 ---
 
@@ -256,8 +261,8 @@ Nothing is registered at runtime. The background worker spins up in a context wh
 ```dart
 // notifications.dart, top of file
 Map<Type, Notification Function()> notificationMap = {
-  // DEBUG: remove before merging this PR.
-  ScheduledTestNotification: ScheduledTestNotification.new,
+  // DEBUG: the test type must never be polled in release builds.
+  if (kDebugMode) ScheduledTestNotification: ScheduledTestNotification.new,
 };
 ```
 
@@ -427,8 +432,8 @@ Choose `PollTrigger` for a condition ("is the deadline within 3 days?") and `Sch
 
 ```dart
 Map<Type, Notification Function()> notificationMap = {
-  // DEBUG: remove before merging this PR.
-  ScheduledTestNotification: ScheduledTestNotification.new,
+  // DEBUG: the test type must never be polled in release builds.
+  if (kDebugMode) ScheduledTestNotification: ScheduledTestNotification.new,
   ExamReminderNotification: ExamReminderNotification.new, // don't forget
 };
 ```
@@ -483,19 +488,19 @@ express (a description or a custom icon, for example). See section 8.
 
 The notification settings live in the profile, under **Settings**. The card only
 shows when `settingsNotifications` isn't empty, so a build with no types doesn't
-show an empty card. While the debug `TestNotification` is appended, the list is
-never empty, so the card always shows. The guard only does real work once the
-debug type is gone.
+show an empty card. Debug-only entries are appended only in debug builds; in
+release builds, the guard reflects the real registered notification list.
 
 There's no dialog anymore: the card holds the rows directly. `NotificationRows`
 is the card's child, a `Column` of `ProfileListTile`s like the other settings
-rows.
+rows. A separate debug card in `Settings` is also shown only when `kDebugMode`
+is true.
 
 `settingsNotifications` is `registeredNotifications` plus the debug
-`TestNotification`. The debug type is deliberately **not** in
+`TestNotification` in debug builds. The debug type is deliberately **not** in
 `notificationMap`, since registering it would ship a test notification to
-every user. It's still configurable while the debug tooling is around, and
-the master switch covers it.
+every user. It's only configurable while debug tooling is present, and the
+master switch covers it.
 
 ### The master switch and the per-type switches
 
@@ -520,7 +525,13 @@ With the master off, nothing is sent, even a type whose own switch is on.
 Turning a type on while the master is off just prepares it for later; it won't
 fire in the meantime.
 
-### Turning something off takes it down
+### Turning something on or off
+
+**Turning the master on checks notification permission first.** The UI asks
+`NotificationManager.hasNotificationPermission()` and, if needed,
+`requestPermission()` before saving the master/type toggles. If permission is
+denied or unavailable, the switch stays off and the UI shows a SnackBar with an
+**Open settings** recovery action (`openAppSettings()`).
 
 Turning a type off, or the master off, cancels what's currently on screen
 right away, instead of leaving it in the tray until its time-to-live:
@@ -530,8 +541,8 @@ NotificationManager.cancel(notification);  // one type
 ```
 
 `setAll(false)` calls `cancel` for every entry in `settingsNotifications`, so
-the master switch also clears the debug type that isn't in
-`notificationMap`.
+the master switch also clears the debug type in debug builds even though it
+isn't in `notificationMap`.
 
 The manager also checks the master on every poll, and takes down what's on
 screen when it's off, so the master also applies to notifications that were
